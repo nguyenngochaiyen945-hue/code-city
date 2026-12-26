@@ -195,3 +195,23 @@ body.control { min-height: 100vh; }
 /* ---------- TRANG CHỦ ---------- */
 .home { max-width: 980px; margin: 0 auto; padding: 4vh 16px; text-align: center; }
 .home .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 30px; text-align: left; }
+
+/* Lời khen: bảng vàng trên màn chiếu, lời khen trên điện thoại, pháo giấy */
+.h-q .gold-board { margin-top: 1.4vh; background: rgba(40, 30, 0, .35); }
+.gold-board { border-color: rgba(255, 210, 63, .55); box-shadow: 0 0 30px rgba(255, 210, 63, .18); font-size: 1vw; animation: pop .5s; }
+.gold-board .gb-h { display: flex; align-items: center; gap: .5vw; color: #ffd23f; font: 800 1.3vw var(--title); letter-spacing: .1em; }
+.gold-board .gb-h svg { width: 1.4vw; height: 1.4vw; }
+.gold-board .gb-line { margin: .6vh 0 .4vh; color: #fff; font-size: 1.15vw; }
+.gold-board .gb-sub { margin-top: .8vh; color: #ffe9a8; font-weight: 700; font-size: 1vw; }
+.gb-chips { display: flex; flex-wrap: wrap; gap: .4vw; margin-top: .5vh; }
+.gb-chip { background: rgba(255, 210, 63, .12); border: 1px solid rgba(255, 210, 63, .45); border-radius: 99px; padding: .3vh .8vw; font-size: 1vw; animation: pop .4s backwards; }
+.gb-chip.hot { background: rgba(255, 122, 217, .16); border-color: #ff7ad9; }
+.gb-chip.up { background: rgba(124, 248, 208, .14); border-color: #7cf8d0; }
+.gb-chip.more { opacity: .75; }
+.praise { text-align: center; } .praise b { display: block; font: 800 1.6rem var(--title); } .praise.ok b { color: #ffd23f; text-shadow: 0 0 18px rgba(255, 210, 63, .6); }
+.praise p { margin: .3rem 0 0; } .praise-badge { display: inline-block; margin-top: .3rem; background: #ffd23f; color: #3a2400; font-weight: 800; border-radius: 99px; padding: .1rem .7rem; font-size: .85rem; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.confetti i { position: absolute; top: -3vh; width: 10px; height: 16px; border-radius: 2px; animation: confall 2.4s ease-in forwards; }
+@keyframes confall { to { top: 105vh; transform: translateX(6vw) rotate(540deg); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+body.player .rehearsal-ribbon { top: 58px; white-space: nowrap; font-size: .7rem; padding: 2px 12px; letter-spacing: .5px; }

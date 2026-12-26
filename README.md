@@ -51,6 +51,9 @@ Mã QR luôn trỏ tới địa chỉ thật của máy chủ. Nếu mở bằng
      - tỉ lệ đúng và lỗi thường gặp (lấy từ hiểu nhầm đã khai báo trong câu hỏi);
      - giải thích và mô phỏng chạy từng dòng lệnh (nếu câu có).
    - Mỗi điện thoại hiện câu trả lời của em so với đáp án, số điểm, lời giải và tiến độ khu nhà cá nhân.
+   - **CODE đọc câu hỏi**: khi mở mỗi câu, CODE đọc to đề bài trên màn chiếu (chỉ đọc đề, không đọc phương án hay đáp án). Trung tâm điều khiển có nút **Đọc lại câu hỏi** và ô **CODE tự đọc câu hỏi** để bật/tắt.
+   - **Lời khen sau mỗi câu**: CODE khen cả lớp bằng giọng nói theo tỉ lệ đúng thật. Màn chiếu hiện **Bảng vàng** với tên các em trả lời chính xác, các em có chuỗi từ 3 câu đúng liên tiếp và các em **tiến bộ** (câu trước chưa đúng, câu này đúng). Chỉ khen tên, không bao giờ nêu tên em làm sai. Lớp đúng từ 70% trở lên thì có pháo giấy.
+   - Trên điện thoại, em làm đúng nhận lời khen riêng (chuỗi đúng, ngôi sao tiến bộ) kèm pháo giấy. Em làm sai nhận lời động viên, không có âm thanh hay lời chê.
 5. Hết mỗi chặng, công trình của chặng sáng lên theo **kết quả thật** của cả lớp. Câu cuối là **nhiệm vụ khẩn cấp**.
 6. Màn tổng kết có CODE chúc mừng, thông điệp kết thúc, câu hỏi mở rộng và các nút:
    - Tổng kết và trao giải: bục 3D, có đồng hạng, kèm danh hiệu. Danh hiệu chỉ trao khi có dữ liệu.

@@ -47,7 +47,7 @@ sock.on('connect', async () => {
 sock.on('disconnect', () => { discTimer = setTimeout(offlineCard, 4000); });
 sock.on('phase', (p) => { offset = p.serverNow - Date.now(); ph = p; if (p.counts) live = { ...(live || {}), counts: p.counts }; if (p.energy) applyEnergy(p.energy); render(); });
 sock.on('live', (l) => { live = l; applyEnergy(l.energy); robots(); counts(); });
-sock.on('view', (v) => { view = v; document.body.classList.toggle('zoomq', !!v.zoomQ); document.body.classList.toggle('zoomqr', !!v.zoomQR); city.setCalm(!!v.calm); document.body.classList.toggle('reduce', !!v.calm); if (v.music === false) playMusic(null); else musicFor(); });
+sock.on('view', (v) => { const again = v.read && v.read !== (view && view.read); view = v; if (again) readQuestion(true); document.body.classList.toggle('zoomq', !!v.zoomQ); document.body.classList.toggle('zoomqr', !!v.zoomQR); city.setCalm(!!v.calm); document.body.classList.toggle('reduce', !!v.calm); if (v.music === false) playMusic(null); else musicFor(); });
 
 // lưu bộ câu hỏi (kèm đáp án – chỉ trên máy giáo viên) để trình chiếu dự phòng khi mất mạng
 async function cacheFallback() {
@@ -106,6 +106,7 @@ function render() {
   if (fn) fn(); renderMath(document.body); counts();
 }
 function onEnter(P) {
+  if (!['question', 'practiceQ', 'locked'].includes(P)) readKey = '';
   if (P === 'lobby') sfx.welcome();
   if (P === 'stage') { sfx.mission(); }
   if (P === 'question' || P === 'practiceQ') { lastTick = -1; sfx.whoosh(); if (ph.qi === ph.nq - 1) sfx.alarm(); }
@@ -138,6 +139,17 @@ function stage() {
   say(`Nhiệm vụ chặng ${ph.stage + 1}: ${S.name}.`, { mood: 'happy', voice: true });
   skip();
 }
+// CODE đọc to câu hỏi trên màn chiếu (giọng tiếng Việt của trình duyệt). Chỉ đọc đề bài – không đọc phương án,
+// vì thứ tự phương án trên mỗi điện thoại có thể khác màn chiếu; không bao giờ đọc đáp án.
+let readKey = '';
+const plain = (s) => String(s || '').replace(/\$\$?([^$]*)\$\$?/g, '$1').replace(/`([^`]*)`/g, '$1').replace(/<[^>]+>/g, ' ').replace(/[*_#>|]/g, ' ').replace(/\s+/g, ' ').trim();
+function readQuestion(force) {
+  const q = ph && ph.q; if (!q || !['question', 'practiceQ'].includes(ph.phase)) return;
+  if (!force && (!ph.voice || (view && view.readQ === false) || ph.paused)) return;
+  const head = q.practice ? 'Câu luyện tập.' : `Câu ${ph.qi + 1}.`;
+  const tail = q.code ? ' Các em quan sát đoạn mã trên màn hình.' : '';
+  speak(`${head} ${plain(q.text)}${q.scenario ? ' ' + plain(q.scenario) : ''}${tail}`);
+}
 function question() {
   city.labels(null); city.focus(null); say('');
   const q = ph.q; if (!q) return;
@@ -148,18 +160,49 @@ function question() {
     <div class="donecount" id="doneCount" style="margin-top:1.4vh"></div>${lockedNow ? '<div class="tag warn" style="font-size:1.1vw;margin-top:1vh;justify-content:center;width:100%">HẾT GIỜ – CHỜ CÔNG BỐ</div>' : ''}${ph.paused ? '<div class="tag warn" style="font-size:1.1vw;margin-top:1vh;justify-content:center;width:100%">TẠM DỪNG</div>' : ''}</div>
     <div class="h-panel" style="font-size:1vw"><b>Cách chấm</b><p style="margin:.5vh 0 0">${esc(q.rule)}</p></div></div>`;
   if (ph.fallback) main.querySelector('.h-q').insertAdjacentHTML('beforeend', '<p class="tag warn" style="font-size:1.2vw;margin-top:1vh">Học sinh giơ tay hoặc ghi đáp án ra giấy – giáo viên ghi nhận trực tiếp.</p>');
+  const rk = `${ph.qi}|${practice ? 1 : 0}`; if (ph.phase !== 'locked' && readKey !== rk) { readKey = rk; setTimeout(() => readQuestion(false), 900); }
+}
+// Lời khen của CODE sau mỗi câu – theo kết quả thật của cả lớp; luôn tích cực, không chê ai.
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function praiseLine(pct, P) {
+  let s = pct >= 90 ? pick(['Xuất sắc! Gần như cả lớp đã làm đúng. Các kỹ sư thật tuyệt vời!', 'Quá đỉnh! Cả thành phố đang rực sáng nhờ các bạn!'])
+    : pct >= 70 ? pick(['Tuyệt vời! Phần lớn các kỹ sư đã tìm ra đáp án đúng.', 'Làm rất tốt! Năng lượng tri thức đang tràn vào thành phố!'])
+    : pct >= 50 ? pick(['Làm tốt lắm! Hơn một nửa lớp đã đúng. Cùng xem lời giải để cả lớp cùng tiến bộ nhé.', 'Rất đáng khen! Cùng xem lời giải để thắp sáng thêm nhiều công trình nữa.'])
+    : pct >= 25 ? pick(['Câu này khá thử thách! Cảm ơn các kỹ sư đã dũng cảm thử sức. Cùng xem lời giải nào.', 'Một câu khó! Các bạn đã rất cố gắng. Cùng tìm hiểu lời giải nhé.'])
+    : pick(['Đây là câu thử thách nhất! Không sao cả, mỗi lỗi sai là một bước tiến. Cùng xem lời giải nhé.', 'Câu này khó thật đấy! Cùng nhau xem lời giải để lần sau cả lớp cùng làm đúng.']);
+  if (P && P.streaks && P.streaks.length) s += ` Đặc biệt khen ngợi ${P.streaks[0].name} với ${P.streaks[0].n} câu đúng liên tiếp!`;
+  else if (P && P.comeback && P.comeback.length) s += ' Chúc mừng các bạn đã tiến bộ so với câu trước!';
+  return s;
+}
+function goldBoard(P, line, compact) {
+  if (!P) return '';
+  const names = P.names.slice(0, compact ? 8 : 14), streaks = P.streaks.slice(0, compact ? 3 : 6), comeback = P.comeback.slice(0, compact ? 3 : 6);
+  P = { ...P, names, streaks, comeback }; const more = P.nCorrect - names.length;
+  return `<div class="h-panel gold-board"><div class="gb-h">${icon('trophy')} ${P.nCorrect ? 'BẢNG VÀNG' : 'LỜI NHẮN CỦA CODE'}</div><p class="gb-line">${esc(line)}</p>
+    ${P.streaks.length ? `<div class="gb-sub">Chuỗi đúng liên tiếp</div><div class="gb-chips">${P.streaks.map(x => `<span class="gb-chip hot">${esc(x.name)} · ${x.n} câu</span>`).join('')}</div>` : ''}
+    ${P.comeback.length ? `<div class="gb-sub">Ngôi sao tiến bộ</div><div class="gb-chips">${P.comeback.map(n => `<span class="gb-chip up">${esc(n)}</span>`).join('')}</div>` : ''}
+    ${P.names.length ? `<div class="gb-sub">Kỹ sư trả lời chính xác (${P.nCorrect})</div><div class="gb-chips">${P.names.map(n => `<span class="gb-chip">${esc(n)}</span>`).join('')}${more > 0 ? `<span class="gb-chip more">và ${more} bạn khác</span>` : ''}</div>` : ''}</div>`;
+}
+function hostConfetti(n = 70) {
+  if (document.body.classList.contains('reduce') || (view && view.calm) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti'; const C = ['#3de6ff', '#7cf8d0', '#ffd23f', '#ff7ad9', '#a98bff', '#fff'];
+  for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = C[i % C.length]; e.style.animationDelay = Math.random() * .6 + 's'; e.style.animationDuration = 2 + Math.random() * 1.5 + 's'; e.style.transform = `rotate(${Math.random() * 360}deg)`; box.appendChild(e); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 4200);
 }
 function reveal() {
   say(''); const q = ph.q, A = ph.answer, S = ph.stats; if (!q || !A) return;
+  const classPct = ph.praise && S.total ? Math.round(ph.praise.nCorrect / S.total * 100) : 0; // tỉ lệ đúng trên cả lớp (kể cả bạn chưa trả lời)
+  const line = ph.phase === 'reveal' && ph.praise ? praiseLine(classPct, ph.praise) : '';
   const opts = q.options ? `<div class="p-opts">${q.options.map((o, k) => { const ok = q.type === 'multiple' ? A.choices.includes(o.i) : A.choice === o.i; const n = (S.dist.find(d => d.key === String(o.i)) || {}).n || 0; return `<div class="p-opt ${ok ? 'right' : 'dim'}"><span class="key">${L(k)}</span><span class="rich">${esc(o.text)}</span>${q.type !== 'multiple' ? `<span class="cnt">${n}</span>` : ''}</div>`; }).join('')}</div>` : `<div class="answer-box"><h3>ĐÁP ÁN ĐÚNG</h3>${correctHtml(q, A)}</div>`;
   const maxN = Math.max(1, ...S.dist.map(d => d.n));
   main.innerHTML = `<div class="h-panel h-q"><div class="row" style="gap:1vw"><span class="h-chip big">${q.practice ? 'Câu luyện tập' : `Câu ${q.n}/${ph.nq}`}</span><span class="h-chip" style="color:#7cf8d0">ĐÁP ÁN</span></div>
     <div class="q-stem big" style="margin-top:1vh"><div class="rich">${esc(q.text)}</div></div>${opts}
-    ${A.explanation ? `<div class="explain explain-h"><b>Giải thích:</b> ${esc(A.explanation)}</div>` : ''}<div id="tr" style="margin-top:1vh"></div></div>
+    ${A.explanation ? `<div class="explain explain-h"><b>Giải thích:</b> ${esc(A.explanation)}</div>` : ''}<div id="tr" style="margin-top:1vh"></div>${line ? goldBoard(ph.praise, line, !!A.trace) : ''}</div>
     <div class="h-side"><div class="h-panel"><div class="statline"><div class="stat"><b>${S.answered}/${S.total}</b><span>đã trả lời</span></div><div class="stat"><b>${S.correctPct}%</b><span>đúng hoàn toàn</span></div><div class="stat"><b>${S.avg}</b><span>điểm TB / ${S.max}</span></div></div></div>
-    ${q.options ? '' : `<div class="h-panel"><b style="font-size:1vw">Các câu trả lời phổ biến</b><div class="dist" style="margin-top:1vh">${S.dist.slice(0, 5).map(d => `<div class="row1"><span class="lb">${esc(d.label)}</span><div class="bar"><i style="width:${d.n / maxN * 100}%"></i></div><b>${d.n}</b></div>`).join('')}</div></div>`}
+    ${q.options || !S.dist.length ? '' : `<div class="h-panel"><b style="font-size:1vw">Các câu trả lời phổ biến</b><div class="dist" style="margin-top:1vh">${S.dist.slice(0, 5).map(d => `<div class="row1"><span class="lb">${esc(d.label)}</span><div class="bar"><i style="width:${d.n / maxN * 100}%"></i></div><b>${d.n}</b></div>`).join('')}</div></div>`}
     ${S.common.length ? `<div class="h-panel" style="font-size:1vw"><b>Lỗi thường gặp</b>${S.common.slice(0, 3).map(c => `<p style="margin:.6vh 0 0">${esc(c.hint)} <span class="tag">${c.n}</span></p>`).join('')}</div>` : ''}</div>`;
   if (A.trace) stopTrace = traceSim($('#tr'), A.code, A.trace, { speed: 1500 });
+  if (line) { if (classPct >= 70) { hostConfetti(); sfx.victory(); } setTimeout(() => { if (ph && ph.phase === 'reveal' && ph.voice) speak(line); }, 700); }
 }
 function stageDone() {
   const S = STAGES[ph.stage] || {}; const e = ph.energy; const sp = e && e.stage[ph.stage] ? e.stage[ph.stage].pct : 0;

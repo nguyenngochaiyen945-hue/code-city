@@ -7,7 +7,7 @@ import { robotSVG } from './robots.js';
 const code = new URLSearchParams(location.search).get('code') || '';
 $('#openPrj').href = '/trinh-chieu?code=' + code;
 let lastBtns = '';
-let ph = null, key = null, roster = [], offset = 0, view = { zoomQ: false, zoomQR: false, calm: false, music: true }, settings = {};
+let ph = null, key = null, roster = [], offset = 0, view = { zoomQ: false, zoomQR: false, calm: false, music: true, readQ: true, read: 0 }, settings = {};
 const sock = io({ transports: ['websocket', 'polling'] });
 const send = (ev, arg) => new Promise(res => sock.emit(ev, arg, (r) => { if (r && r.error) toast(r.error, 'err'); res(r || {}); }));
 sock.on('connect', async () => { const r = await send('host:join', { code, role: 'control' }); if (r.error) { document.body.innerHTML = `<div class="home"><h2>${esc(r.error)}</h2><a class="btn" href="/giao-vien">Về trang giáo viên</a></div>`; return; } settings = r.settings || {}; $('#kind').textContent = r.kind === 'rehearsal' ? 'DIỄN TẬP' : r.kind === 'practice' ? 'Luyện tập' : settings.contest ? 'CHẾ ĐỘ HỘI THI' : 'Hội thi'; $('#kind').className = 'tag ' + (r.kind === 'rehearsal' ? 'rh' : 'ok'); $('#simSec').style.display = r.kind === 'rehearsal' ? '' : 'none'; opts(); });
@@ -39,6 +39,7 @@ function render() {
   b(`${icon('trophy')} Trao giải`, 'host:awards', 'gold', undefined, P === 'finale');
   b(`${icon('stop')} Kết thúc sớm`, 'host:finish', 'red', undefined, !['lobby', 'finale', 'awards', 'ended'].includes(P));
   b(`${icon('stop')} Kết thúc`, 'host:end', 'ghost', undefined, ['lobby', 'finale', 'awards'].includes(P));
+  if (['question', 'practiceQ'].includes(P)) B.push(`<button class="btn ghost" id="readNow">${icon('sound')} Đọc lại câu hỏi</button>`);
   B.push(`<button class="btn ghost" data-view="zoomQ">${icon('scan')} ${view.zoomQ ? 'Thu nhỏ câu hỏi' : 'Phóng to câu hỏi'}</button>`);
   B.push(`<button class="btn ghost" data-view="zoomQR">${icon('qr')} ${view.zoomQR ? 'Thu nhỏ QR' : 'Phóng to QR'}</button>`);
   B.push(`<button class="btn ghost" data-view="music">${icon(view.music ? 'sound' : 'mute')} ${view.music ? 'Tắt nhạc màn chiếu' : 'Bật nhạc màn chiếu'}</button>`);
@@ -52,6 +53,7 @@ function render() {
     if (['host:skip', 'host:retry', 'host:finish', 'host:end'].includes(ev) && !(await confirmBox({ 'host:skip': 'Bỏ qua câu này? Câu trả lời của câu này sẽ không được tính.', 'host:retry': 'Tổ chức lại câu này cho cả lớp? Câu trả lời đã nộp của câu này sẽ bị xóa để làm lại.', 'host:finish': 'Kết thúc sớm? Kết quả các câu đã làm vẫn được lưu.', 'host:end': 'Kết thúc phòng chơi?' }[ev]))) return;
     send(ev, arg);
   });
+  const rn = $('#readNow'); if (rn) rn.onclick = () => { view.read = Date.now(); send('host:view', view); };
   $('#btns').querySelectorAll('[data-view]').forEach(x => x.onclick = () => { const k = x.dataset.view; view[k] = !view[k]; send('host:view', view); lastBtns = ''; render(); });
   qbox();
 }
@@ -77,12 +79,14 @@ function opts() {
     <label class="check">Bảng xếp hạng <select class="input" id="oBoard" style="width:auto;padding:4px 8px"><option value="end">Chỉ cuối trò chơi</option><option value="stage">Sau mỗi chặng</option><option value="off">Không hiển thị</option></select></label>
     <label class="check"><input type="checkbox" id="oSecret" ${settings.secret ? 'checked' : ''}> Nhiệm vụ bí mật giữa chặng</label>
     <label class="check"><input type="checkbox" id="oVoice" ${settings.voice ? 'checked' : ''}> Giọng nói CODE</label>
+    <label class="check"><input type="checkbox" id="oReadQ" ${view.readQ !== false ? 'checked' : ''}> CODE tự đọc câu hỏi</label>
     <label class="check"><input type="checkbox" id="oCalm"> Giảm hiệu ứng chuyển động</label>`;
   $('#oBoard').value = settings.board || 'end';
   $('#oAuto').onchange = (e) => send('host:option', { key: 'autoAdvance', value: e.target.checked });
   $('#oBoard').onchange = (e) => send('host:option', { key: 'board', value: e.target.value });
   $('#oSecret').onchange = (e) => send('host:option', { key: 'secret', value: e.target.checked });
   $('#oVoice').onchange = (e) => send('host:option', { key: 'voice', value: e.target.checked });
+  $('#oReadQ').onchange = (e) => { view.readQ = e.target.checked; send('host:view', view); };
   $('#oCalm').onchange = (e) => { view.calm = e.target.checked; send('host:view', view); };
 }
 document.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => (b.dataset.sim === 'clear' ? send('host:simClear') : send('host:simAdd', 45).then(r => r.added && toast(`Đã thêm ${r.added} học sinh mô phỏng`, 'ok'))));

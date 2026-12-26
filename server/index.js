@@ -347,7 +347,7 @@ io.on('connection', (socket) => {
   H('host:end', (r) => r.end());
   H('host:fallback', (r, v) => r.setFallback(v));
   H('host:option', (r, o) => r.setOption(o && o.key, o && o.value));
-  H('host:view', (r, v) => { const o = v && typeof v === 'object' ? { zoomQ: !!v.zoomQ, zoomQR: !!v.zoomQR, calm: !!v.calm, music: v.music !== false } : {}; io.to(r.hostRoom).emit('view', o); return { ok: true }; });
+  H('host:view', (r, v) => { const o = v && typeof v === 'object' ? { zoomQ: !!v.zoomQ, zoomQR: !!v.zoomQR, calm: !!v.calm, music: v.music !== false, readQ: v.readQ !== false, read: Math.max(0, Math.floor(Number(v.read) || 0)) } : {}; io.to(r.hostRoom).emit('view', o); return { ok: true }; });
   H('host:simAdd', (r, n) => r.simAdd(n));
   H('host:simClear', (r) => r.simClear());
   socket.on('disconnect', () => { const r = rooms.get(socket.data.room); if (r && socket.data.playerId) r.leave(socket); });

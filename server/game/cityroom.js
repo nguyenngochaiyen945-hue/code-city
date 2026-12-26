@@ -148,7 +148,7 @@ class CityRoom {
   reveal() {
     if (this.phase === 'question') { clearTimeout(this.lockSoon); }
     if (!['locked', 'question'].includes(this.phase)) return { error: 'Chưa thể công bố đáp án.' };
-    this.qstate[this.qi].revealed = true; this.saveInfo();
+    this.qstate[this.qi].revealed = true; this.qstate[this.qi].revealAt = Date.now(); this.saveInfo();
     this.go('reveal', this.settings.autoAdvance ? (this.settings.revealSec || C.DEFAULTS.revealSec) * 1000 : 0, () => this.next());
     for (const p of this.players.values()) this.sendSelf(p);
     return { ok: true };
@@ -413,10 +413,30 @@ class CityRoom {
     if (this.phase === 'secret' && this.secretIdx >= 0) { const s = C.SECRETS[this.secretIdx]; out.secret = { text: s.text, options: s.options, badge: s.badge }; }
     return out;
   }
+  // ---------------- lời khen sau mỗi câu (chỉ khen tên – không bao giờ nêu tên bạn làm sai) ----------------
+  streakOf(p, upto) {
+    let n = 0;
+    for (let j = upto; j >= 0; j--) { if (!this.qstate[j] || !this.qstate[j].revealed) continue; const a = p.answers.get(j); if (a && a.g.correct) n++; else break; }
+    return n;
+  }
+  prevRevealed(i) { for (let j = i - 1; j >= 0; j--) if (this.qstate[j] && this.qstate[j].revealed) return j; return -1; }
+  praise(i) {
+    const st = this.qstate[i]; if (!st || !st.revealed) return null;
+    const good = [], streaks = [], comeback = [], prev = this.prevRevealed(i);
+    for (const id of st.eligible) {
+      const p = this.players.get(id); if (!p) continue; const a = p.answers.get(i); if (!a || !a.g.correct) continue;
+      good.push(p.name); const n = this.streakOf(p, i); if (n >= 3) streaks.push({ name: p.name, n });
+      if (prev >= 0) { const b = p.answers.get(prev); if (b && !b.g.correct) comeback.push(p.name); }
+    }
+    for (let k = good.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [good[k], good[r]] = [good[r], good[k]]; }
+    streaks.sort((a, b) => b.n - a.n);
+    return { nCorrect: good.length, names: good.slice(0, 14), streaks: streaks.slice(0, 6), comeback: comeback.slice(0, 6) };
+  }
   hostPayload() {
     const p = { ...this.basePayload(), ...this.questionPayload(0), energy: this.energy(), counts: this.counts() };
     if (['board', 'finale', 'awards', 'ended'].includes(this.phase) || this.boardVisible && this.settings.board !== 'off' && ['stageDone'].includes(this.phase)) p.leaderboard = this.settings.board === 'off' && this.phase !== 'awards' ? null : this.board(10);
     if (this.results && ['finale', 'awards', 'ended'].includes(this.phase)) p.results = this.results;
+    if (this.phase === 'reveal' && this.qi >= 0) { if (!this.praiseCache || this.praiseCache.qi !== this.qi || this.praiseCache.at !== this.qstate[this.qi].revealAt) this.praiseCache = { qi: this.qi, at: this.qstate[this.qi].revealAt, v: this.praise(this.qi) }; p.praise = this.praiseCache.v; }
     return p;
   }
   broadcastPhase() {
@@ -456,7 +476,7 @@ class CityRoom {
     if (!p.socketId) return;
     const max = this.personalMax(p); const pct = max ? p.total / max * 100 : 0;
     const me = { qi: this.qi, phase: this.phase, id: p.id, name: p.name, sid: p.sid, robot: p.robot, style: p.style, ready: p.ready, total: Math.round(p.total), max, pct: Math.round(pct), tier: C.tierOf(pct), badges: p.badges, kind: this.kind };
-    if (this.qi >= 0) { const a = p.answers.get(this.qi); me.answered = !!a; if (a && this.qstate[this.qi].revealed) me.result = { points: a.g.points, ratio: a.g.ratio, correct: a.g.correct, ans: a.ans }; if (a && !this.qstate[this.qi].revealed) me.myAns = a.ans; }
+    if (this.qi >= 0) { const a = p.answers.get(this.qi); me.answered = !!a; if (a && this.qstate[this.qi].revealed) me.result = { points: a.g.points, ratio: a.g.ratio, correct: a.g.correct, ans: a.ans, streak: a.g.correct ? this.streakOf(p, this.qi) : 0, comeback: a.g.correct && (() => { const j = this.prevRevealed(this.qi); const b = j >= 0 && p.answers.get(j); return !!(b && !b.g.correct); })() }; if (a && !this.qstate[this.qi].revealed) me.myAns = a.ans; }
     if (this.pq) { const a = p.practice.get(this.pq.forQi); me.pAnswered = !!a; if (a && this.phase === 'practiceReveal') me.pResult = { points: a.g.points, correct: a.g.correct, ans: a.ans }; }
     if (this.phase === 'secret') me.secretDone = p.secret.has(this.secretIdx);
     if (this.kind === 'practice') {

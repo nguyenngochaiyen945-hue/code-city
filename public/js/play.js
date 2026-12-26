@@ -148,14 +148,32 @@ function submit() {
   });
 }
 function status(cls, txt) { const s = $('#ss'); if (s) { s.className = 'sub-status ' + cls; s.textContent = txt; } }
+// Lời khen / động viên cá nhân – không bao giờ chê; pháo giấy khi em làm đúng.
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+function praiseMe(R) {
+  if (!R) return { big: 'Em chưa trả lời câu này', msg: 'Câu sau nhớ bấm Xác nhận nhé – CODE tin em làm được!' };
+  if (R.correct) {
+    if (R.streak >= 3) return { big: `Chuỗi ${R.streak} câu đúng liên tiếp!`, msg: pickOne(['Em đang bùng nổ năng lượng! Cả thành phố sáng lên nhờ em.', 'Phong độ tuyệt vời! Giữ vững nhé, kỹ sư tài năng!']), badge: `Chuỗi ${R.streak}` };
+    if (R.comeback) return { big: 'Ngôi sao tiến bộ!', msg: 'Câu trước chưa đúng nhưng câu này em đã làm chính xác. Quá giỏi!', badge: 'Tiến bộ' };
+    return { big: pickOne(['Chính xác!', 'Tuyệt vời!', 'Xuất sắc!', 'Quá giỏi!']), msg: pickOne(['Em là kỹ sư tài năng! Năng lượng tri thức đã chuyển vào thành phố.', 'CODE tự hào về em! Một công trình vừa sáng hơn nhờ em.', 'Câu trả lời hoàn hảo – thành phố cảm ơn em!']) };
+  }
+  if (R.points > 0) return { big: 'Gần đúng rồi!', msg: pickOne(['Em đã góp năng lượng cho thành phố. Xem lời giải để lần sau trọn vẹn nhé!', 'Đúng một phần – em đang đi đúng hướng đấy!']) };
+  return { big: 'Không sao cả!', msg: pickOne(['Mỗi lỗi sai là một bước tiến. Xem lời giải nhé, câu sau em sẽ làm được!', 'Câu này khó đấy. Đọc lời giải cùng CODE, em sẽ nhớ lâu hơn!']) };
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti'; const C = ['#3de6ff', '#7cf8d0', '#ffd23f', '#ff7ad9', '#a98bff'];
+  for (let i = 0; i < 40; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = C[i % C.length]; e.style.animationDelay = Math.random() * .4 + 's'; e.style.animationDuration = 1.6 + Math.random() * 1.2 + 's'; box.appendChild(e); }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3200);
+}
 function reveal() {
   const q = ph.q, A = ph.answer; if (!q || !A) return card('<p>Đang công bố đáp án…</p>');
   const practice = ph.phase === 'practiceReveal'; const R = me.qi === ph.qi ? (practice ? me.pResult : me.result) : null;
-  if (R) (R.correct ? sfx.correct : sfx.encourage)();
-  const pts = R ? Math.round(R.points * 10) / 10 : 0;
+  if (R) (R.correct ? sfx.correct : sfx.encourage)(); if (R && R.correct) confetti();
+  const pts = R ? Math.round(R.points * 10) / 10 : 0; const PR = praiseMe(R);
   app.innerHTML = `${practice ? '<div class="tag ok">Câu luyện tập – không tính điểm thi đua</div>' : steps()}
   <div class="panel fancy stack result-card">${robotSVG(me.robot, { size: 90, mood: R && R.correct ? 'cheer' : 'idle' })}
-    <div class="pts">+${pts}</div><div>${R ? (R.correct ? 'Chính xác! Năng lượng tri thức đã chuyển vào thành phố.' : R.points > 0 ? 'Đúng một phần – em đã góp năng lượng cho thành phố.' : 'Chưa chính xác. Đọc lời giải để lần sau làm đúng nhé!') : 'Em chưa trả lời câu này.'}</div>
+    <div class="pts">+${pts}</div><div class="praise ${R && R.correct ? 'ok' : ''}"><b>${esc(PR.big)}</b>${PR.badge ? `<span class="praise-badge">${esc(PR.badge)}</span>` : ''}<p>${esc(PR.msg)}</p></div>
     <div class="cmp"><div class="box"><h4>Câu trả lời của em</h4>${R ? answerText(q, R.ans) : '<span class="muted">Chưa trả lời</span>'}</div><div class="box ok"><h4>Đáp án đúng</h4>${correctHtml(q, A)}</div></div>
     ${A.explanation ? `<div class="explain"><b>Giải thích:</b> ${esc(A.explanation)}</div>` : ''}<div id="tr"></div></div>${practice ? '' : personal()}`;
   if (A.trace) traceSim($('#tr'), A.code, A.trace, { speed: 1400 });
