@@ -16,6 +16,8 @@ Trò chơi không loại ai, không trừ điểm, không cộng điểm tốc �
 
 ## 1. Các đường link
 
+**Bản đang chạy:** giáo viên https://code-city-2r23.onrender.com/giao-vien · học sinh https://code-city-2r23.onrender.com/play
+
 Trong bảng dưới, `<địa chỉ>` là địa chỉ triển khai thật, ví dụ `https://code-city.onrender.com`.
 
 | Dành cho | Đường link | Ghi chú |

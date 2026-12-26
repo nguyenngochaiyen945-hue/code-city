@@ -6,7 +6,7 @@ Tài liệu này chỉ ghi số đo từ các lần chạy thật. Mục nào ch
 - **Máy phát triển**: Linux, Node.js 22, Chromium (Playwright).
   - Máy chủ chạy trên cùng máy với chương trình kiểm thử, nên độ trễ mạng gần như bằng 0.
 - **Máy chủ triển khai**: Render gói miễn phí (0,1 CPU, 512 MB) và Neon PostgreSQL để sao lưu.
-  - Số đo trên máy chủ thật được ghi ở mục 4 sau khi triển khai.
+  - Số đo trên máy chủ thật nằm ở mục 4.2.
 
 ## 2. Kiểm thử tổng hợp tự động – `npm test`
 Chương trình tự chạy một máy chủ tạm với cơ sở dữ liệu trống, rồi đi qua 11 nhóm kiểm tra.
@@ -58,14 +58,26 @@ Mỗi lần chạy có 1 giáo viên (điều khiển + màn chiếu) và N họ
 
 Ở lượt 60 và 100, có 1 học sinh kiểm thử vừa rớt mạng đúng lúc mọi bạn còn lại đã trả lời. Lượt tự khóa nên bạn đó nhận thông báo "Đã hết thời gian trả lời câu này". Đây là cách hệ thống được thiết kế (xem mục giới hạn trong README).
 
-### 4.2. Trên máy chủ thật (Render miễn phí, qua Internet)
-*Chưa đo – sẽ cập nhật sau khi triển khai.*
+### 4.2. Trên máy chủ thật – https://code-city-2r23.onrender.com (Render miễn phí, qua Internet, ngày 26/12/2026)
+Trước khi đo tải đã kiểm tra:
+- `/health` trả về ok và cho biết sao lưu Neon đang bật.
+- Mã QR của phòng giải mã ra `https://code-city-2r23.onrender.com/play?code=…`, mở link đó được HTTP 200.
+
+| Số học sinh | Vào phòng | Câu trả lời đã gửi | Gửi trùng bị chặn | Nhận kết quả sau công bố | Lộ đáp án | Tham gia p50 / p95 | Gửi p50 / p95 / max | Kết luận |
+|---|---|---|---|---|---|---|---|---|
+| 45 | 45/45 | 539 | 49/49 | 539/540 | 0 | 99 / 102 ms | 85 / 97 / 252 ms | ĐẠT |
+| 60 | 60/60 | 718 | 53/53 | 718/720 | 0 | 85 / 103 ms | 83 / 103 / 295 ms | ĐẠT |
+| 100 | 100/100 | 1197 | 99/99 | 1197/1200 | 0 | 86 / 105 ms | 88 / 328 / 801 ms | ĐẠT |
+
+- Số lượt gửi thiếu so với tối đa (1, 2 và 3 lượt) đều là học sinh kiểm thử rớt mạng đúng lúc lượt tự khóa, như mô tả ở mục 4.1.
+- Với 100 học sinh, p95 vẫn dưới 500 ms, nhưng lượt chậm nhất lên tới 801 ms vì máy chủ miễn phí chỉ có 0,1 CPU.
+- Phòng và tài khoản kiểm thử nằm trong các tài khoản giáo viên kiểm thử riêng, không lẫn vào tài khoản của thầy cô.
 
 ## 5. Danh sách 18 mục kiểm tra trước khi bàn giao
 | # | Mục | Kết quả | Bằng chứng |
 |---|---|---|---|
 | 1 | Học sinh vào bằng QR, link, mã 6 số; không cần tài khoản | Đạt | Kiểm thử tổng hợp nhóm 5–6, trình duyệt |
-| 2 | QR không bao giờ trỏ `localhost` trên bản triển khai (dùng địa chỉ thật / `PUBLIC_URL`) | Đạt trên máy; bản thật: chờ đo | Màn chiếu cảnh báo khi địa chỉ là máy cục bộ |
+| 2 | QR không bao giờ trỏ `localhost` trên bản triển khai | Đạt | QR bản thật giải mã ra địa chỉ onrender.com, mở được |
 | 3 | 12 câu mặc định đúng nội dung, 3000 điểm, 315 s | Đạt | Nhóm 2 |
 | 4 | Chấm đủ 12 dạng câu hỏi, không chạy mã học sinh | Đạt | Nhóm 2, 4, 7 |
 | 5 | Không lộ đáp án trước khi công bố (điện thoại + màn chiếu) | Đạt | Nhóm 7; kiểm thử tải: 0 lần lộ |
@@ -81,7 +93,7 @@ Mỗi lần chạy có 1 giáo viên (điều khiển + màn chiếu) và N họ
 | 15 | Dự phòng khi mất mạng | Đạt (máy phát triển) | Nhóm 11; trang `/du-phong` có bộ nhớ đệm |
 | 16 | Báo cáo đầy đủ, bản đồ tri thức, ngưỡng chỉnh được, Excel/CSV | Đạt | Nhóm 8, trình duyệt |
 | 17 | Phân quyền, dữ liệu tối thiểu, xóa dữ liệu buổi chơi | Đạt | Nhóm 1, 3, 6, 11 |
-| 18 | Tải 45 / 60 / 100 học sinh, p95 gửi < 500 ms | Đạt trên máy phát triển; máy chủ thật: chờ đo | Mục 4 |
+| 18 | Tải 45 / 60 / 100 học sinh, p95 gửi < 500 ms | Đạt (máy phát triển và Render thật) | Mục 4.1, 4.2 |
 
 ## 6. Chưa kiểm thử được trong môi trường này
 - Safari (macOS/iOS), Firefox, Edge và điện thoại Android/iOS thật. Mới kiểm thử Chromium và mô phỏng thiết bị.
