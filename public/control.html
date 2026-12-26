@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#040a20">
+<title>Trung tâm điều khiển – CODE CITY</title>
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/city.css">
+<link rel="stylesheet" href="/vendor/katex/katex.min.css">
+</head>
+<body class="control">
+<header class="c-head">
+  <div class="brand"><span class="b1" style="font-size:1.6rem">CODE CITY</span><span class="b2" style="font-size:.7rem">TRUNG TÂM ĐIỀU KHIỂN</span></div>
+  <span class="tag" id="kind"></span><span class="ph" id="phase">…</span><span class="timer" id="tm"></span>
+  <span class="c-big" id="done"></span>
+  <span class="grow"></span>
+  <a class="btn sm ghost" id="openPrj" target="_blank">Mở màn chiếu</a><a class="btn sm ghost" href="/giao-vien">Trang giáo viên</a>
+</header>
+<main class="c-wrap">
+  <div class="stack">
+    <section class="panel c-sec"><h3>Điều khiển lượt chơi</h3><div class="c-btns" id="btns"></div></section>
+    <section class="panel c-sec" id="qSec"><h3>Câu hỏi hiện tại (chỉ giáo viên thấy đáp án)</h3><div id="qBox" class="muted">Chưa có câu hỏi.</div></section>
+    <section class="panel c-sec"><h3>Tùy chọn</h3><div class="opts-row" id="opts"></div></section>
+  </div>
+  <div class="stack">
+    <section class="panel c-sec"><h3 id="rosterTitle">Học sinh</h3><div class="row" style="margin-bottom:8px"><span class="tag ok" id="cOn"></span><span class="tag bad" id="cOff"></span><span class="tag" id="cReady"></span></div><div class="roster" id="roster"></div></section>
+    <section class="panel c-sec" id="simSec" style="display:none"><h3>Diễn tập</h3><p class="muted small">Robot mô phỏng chỉ có trong phòng diễn tập, được gắn nhãn và không tính vào kết quả thật.</p><div class="row"><button class="btn sm gold" data-sim="45">Thêm 45 học sinh mô phỏng</button><button class="btn sm ghost" data-sim="clear">Xóa học sinh mô phỏng</button></div></section>
+  </div>
+</main>
+<script type="module" src="/js/control.js"></script>
+</body>
+</html>

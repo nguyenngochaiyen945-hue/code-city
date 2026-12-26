@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#040a20">
+<title>CODE CITY – Kiến tạo thành phố tương lai</title>
+<meta name="description" content="Trò chơi hội thi Tin học 10 – Bài 18: Các lệnh vào ra đơn giản. Mỗi câu trả lời đúng – một công trình được thắp sáng.">
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/city.css">
+<style>
+  #city { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .75; }
+  .home { position: relative; z-index: 2; }
+  .join-line { display: flex; gap: 8px; } .join-line input { text-align: center; font: 800 1.6rem var(--title); letter-spacing: 6px; }
+</style>
+</head>
+<body>
+<canvas id="city" aria-hidden="true"></canvas>
+<main class="home">
+  <div class="brand"><span class="b1">CODE CITY</span><span class="b2">KIẾN TẠO THÀNH PHỐ TƯƠNG LAI</span><span class="b3">EDUCATION CHAMPIONSHIP EDITION</span></div>
+  <p class="slogan">Mỗi câu trả lời đúng – Một công trình được thắp sáng. Mỗi học sinh – Một nhà kiến tạo tương lai!</p>
+  <div class="cards">
+    <div class="panel fancy stack"><h2>Kỹ sư học sinh</h2><p class="muted">Nhập mã phòng 6 chữ số hoặc quét mã QR trên màn chiếu. Không cần tài khoản.</p>
+      <form class="join-line" id="jf"><input class="input" id="jc" inputmode="numeric" maxlength="6" placeholder="000000" aria-label="Mã phòng"><button class="btn">Vào</button></form></div>
+    <div class="panel fancy stack"><h2>Giáo viên</h2><p class="muted">Soạn ngân hàng câu hỏi 12 dạng, tạo phòng có mã QR, điều khiển hội thi, xem báo cáo học tập và bản đồ tri thức của lớp.</p>
+      <a class="btn gold lg" href="/giao-vien">Đăng nhập / Đăng ký</a></div>
+  </div>
+  <p class="p-foot">Tin học 10 – Kết nối tri thức – Bài 18: Các lệnh vào ra đơn giản</p>
+</main>
+<script type="module">
+  document.getElementById('jf').onsubmit = (e) => { e.preventDefault(); const c = document.getElementById('jc').value.replace(/\D/g, ''); location.href = '/play' + (c ? '?code=' + c : ''); };
+  import('/js/cityview.js').then(({ createCity }) => {
+    const c = createCity(document.getElementById('city')); let k = 0; const keys = ['solar', 'wind', 'park', 'home', 'school', 'hospital', 'factory', 'data', 'lab', 'control', 'tower', 'transit'];
+    const iv = setInterval(() => { k++; const m = {}; keys.forEach((b, i) => { m[b] = i < k ? 1 : 0; }); c.setBuildings(m); c.setEnergy(k / 12 * 100); if (k >= 12) { clearInterval(iv); setTimeout(() => c.celebrate(80), 800); } }, 900);
+  });
+</script>
+</body>
+</html>
