@@ -39,6 +39,9 @@ Một giáo viên (trang quản lý, màn chiếu 1600×900, trung tâm điều 
 - **Báo cáo bỏ sót câu**: câu đã mở nhưng chưa ai trả lời không được tính vào điểm tối đa. Đã sửa: lưu danh sách câu đã mở. Cột đáp án trên báo cáo bị trống, đã sửa.
 - **Màn tổng kết bị đè**: khung lời CODE đè lên thông điệp. Đã sửa bố cục.
 - **Phòng diễn tập thiếu nhãn**: màn chiếu chưa có nhãn DIỄN TẬP cố định. Đã thêm.
+- **Hoạt cảnh chuyển quá nhanh trong chế độ hội thi** (phát hiện khi chơi thử thật): mở đầu chỉ 5 giây, giới thiệu chặng và hoàn thành chặng chỉ 1,5 giây, nên CODE chưa nói xong đã chuyển cảnh. Đã sửa: mở đầu 16 s, giới thiệu chặng 5 s, hoàn thành chặng 6 s, bảng xếp hạng sau chặng 8 s. Tổng 60 s, đúng phần chuyển cảnh của kế hoạch 8 phút. Đã đo lại bằng đồng hồ máy chủ: 16,0 / 5,0 / 6,0 s.
+- **Mất dấu ngã ở màn tổng kết**: dòng chữ tô màu chuyển sắc bị cắt mất dấu ngã chồng trên dấu mũ, hiện "MÔI" thay vì "MỖI". Đã sửa khoảng dòng.
+- **Nhãn công trình đè nhau và tràn mép màn hình** khi máy quay lia, và khung "Hoàn thành chặng" đè lời CODE. Đã sửa: nhãn luôn nằm trong màn hình, ẩn nhãn bay trong hai cảnh này (khung giữa đã ghi tên và phần trăm từng công trình), tên chặng giữ trên một dòng.
 - **Phương án giống kiểu khối màu theo vị trí**: đã đổi sang kiểu bảng điều khiển công nghệ đồng nhất.
 
 Sau khi sửa: không còn lỗi JavaScript trên trang. Riêng lỗi 401 của `/api/auth/me` trước khi đăng nhập là hành vi đúng.

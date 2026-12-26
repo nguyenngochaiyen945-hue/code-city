@@ -93,7 +93,7 @@ setInterval(() => {
 function render() {
   const P = ph.phase;
   $('#fbBanner').classList.toggle('hidden', !ph.fallback); $('#rhBadge').classList.toggle('hidden', ph.kind !== 'rehearsal');
-  $('#stageChip').textContent = ph.stage >= 0 && STAGES[ph.stage] ? `Chặng ${ph.stage + 1}/${ph.nStages}: ${STAGES[ph.stage].name}` : (ph.kind === 'rehearsal' ? 'DIỄN TẬP – không tính kết quả' : ph.kind === 'practice' ? 'Luyện tập cá nhân' : 'Phòng chờ');
+  $('#stageChip').textContent = ph.stage >= 0 && STAGES[ph.stage] ? `Chặng ${ph.stage + 1}/${ph.nStages}: ${STAGES[ph.stage].name}` : (ph.kind === 'rehearsal' ? 'DIỄN TẬP – không tính kết quả' : ph.kind === 'practice' ? 'Luyện tập cá nhân' : P === 'intro' ? 'Mở đầu: Thành phố mất điện' : 'Phòng chờ');
   const key = [P, ph.qi, ph.stage, ph.paused, !!ph.answer, ph.fallback, !!ph.leaderboard, !!ph.results].join('|');
   if (key === viewKey) { counts(); return; }
   viewKey = key; if (stopTrace) { stopTrace(); stopTrace = null; }
@@ -129,11 +129,11 @@ function lobby() {
 }
 function intro() {
   city.focus('control', 1.4);
-  say('Năm 2050, CODE CITY bị mất điện. Chỉ có kiến thức về các lệnh vào ra mới khởi động lại được thành phố. Mỗi câu trả lời đúng sẽ chuyển năng lượng tri thức vào các công trình. Các kỹ sư, sẵn sàng chưa?', { mood: 'talk', big: true });
+  say('Năm 2050, CODE CITY bị mất điện. Chỉ kiến thức về các lệnh vào ra mới khởi động lại được thành phố. Mỗi câu trả lời đúng sẽ thắp sáng một công trình. Các kỹ sư, sẵn sàng chưa?', { mood: 'talk', big: true });
   skip();
 }
 function stage() {
-  const S = STAGES[ph.stage] || {}; city.focus(S.buildings && S.buildings[0], 1.5); city.labels(S.buildings);
+  const S = STAGES[ph.stage] || {}; city.focus(S.buildings && S.buildings[0], 1.5); city.labels(null);
   center(`<div class="h-panel cut"><h2>CHẶNG ${ph.stage + 1}</h2><h1>${esc(S.name || '')}</h1><p>${esc(S.goal || '')}</p></div>`);
   say(`Nhiệm vụ chặng ${ph.stage + 1}: ${S.name}.`, { mood: 'happy', voice: true });
   skip();
@@ -163,9 +163,9 @@ function reveal() {
 }
 function stageDone() {
   const S = STAGES[ph.stage] || {}; const e = ph.energy; const sp = e && e.stage[ph.stage] ? e.stage[ph.stage].pct : 0;
-  city.labels(S.buildings); city.focus(S.buildings && S.buildings[1], 1.25);
-  center(`<div class="h-panel cut" style="max-width:56vw"><h2>HOÀN THÀNH CHẶNG ${ph.stage + 1}</h2><h1>${esc(S.name || '')}</h1><p>Mức khôi phục của chặng theo kết quả thật của cả lớp: <b style="color:#7cf8d0">${sp}%</b></p>
-    <div class="statline" style="margin-top:2vh">${(S.buildings || []).map(b => `<div class="stat"><b>${Math.round((e.buildings[b] || 0) * 100)}%</b><span>${esc(BUILDINGS[b].name)}</span></div>`).join('')}</div></div>`).style.alignItems = 'end';
+  city.labels(null); city.focus(S.buildings && S.buildings[1], 1.25);
+  center(`<div class="h-panel cut done-cut" style="max-width:58vw"><h2>HOÀN THÀNH CHẶNG ${ph.stage + 1}</h2><h1>${esc(S.name || '')}</h1><p>Mức khôi phục của chặng theo kết quả thật của cả lớp: <b style="color:#7cf8d0">${sp}%</b></p>
+    <div class="statline" style="margin-top:2vh">${(S.buildings || []).map(b => `<div class="stat"><b>${Math.round((e.buildings[b] || 0) * 100)}%</b><span>${esc(BUILDINGS[b].name)}</span></div>`).join('')}</div></div>`).style.alignItems = 'center';
   say(sp >= 75 ? 'Tuyệt vời! Khu vực này đã sáng rực trở lại.' : sp >= 40 ? 'Các công trình đã có điện. Cùng cố gắng để sáng hơn nữa!' : 'Thành phố đã có những tia sáng đầu tiên. Mỗi câu trả lời đúng đều có giá trị!', { mood: sp >= 75 ? 'cheer' : 'happy' });
   skip();
 }

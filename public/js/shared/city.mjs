@@ -104,7 +104,10 @@ export const TITLES = {
   progress: { name: 'Ngôi sao tiến bộ', desc: 'Sửa được lỗi sai qua câu luyện tập tương tự' },
 };
 
-export const DEFAULTS = { joinSec: 60, introSec: 10, stageSec: 3, revealSec: 12, finaleSec: 18, awardSec: 40, secretSec: 15, contestCutSec: 1.5 };
+export const DEFAULTS = { joinSec: 60, introSec: 16, stageSec: 5, revealSec: 12, finaleSec: 18, awardSec: 40, secretSec: 15 };
+// Thời lượng hoạt cảnh (giây) – đủ để CODE nói hết câu và học sinh đọc kịp.
+// Hội thi: mở đầu 16 + 4 chặng × (giới thiệu 5 + hoàn thành 6) = 60 s, đúng 60 s chuyển cảnh của kế hoạch 8 phút.
+export const CUT_SEC = { normal: { intro: 18, stage: 6, stageDone: 7, board: 10 }, contest: { intro: 16, stage: 5, stageDone: 6, board: 8 } };
 export const MAX_QUESTIONS = 40;
 
 // nhiệm vụ bí mật giữa các chặng – chỉ thưởng huy hiệu trang trí, KHÔNG cộng điểm kiến thức

@@ -243,8 +243,10 @@ export function createCity(canvas, opts = {}) {
     st.fx = st.fx.filter(p => (p.life -= dt) > 0); for (const p of st.fx) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt; ctx.fillStyle = p.c; ctx.globalAlpha = clamp(p.life / p.max); ctx.fillRect(p.x, p.y, p.s, p.s); } ctx.globalAlpha = 1;
   }
   function label(k, B) {
-    const [x, y] = P(B.x + .5, B.y + .5, 150); const txt = BUILDINGS[k].name; const pct = Math.round(st.b[k] * 100) + '%';
+    const [x0, y0] = P(B.x + .5, B.y + .5, 150); const txt = BUILDINGS[k].name; const pct = Math.round(st.b[k] * 100) + '%';
     ctx.font = `800 ${Math.max(12, TW * .16)}px "Baloo 2", sans-serif`; const w = ctx.measureText(txt + '  ' + pct).width + 20; const h = Math.max(22, TW * .27);
+    // giữ nhãn luôn nằm trọn trong màn hình (kể cả lúc máy quay đang lia), không đè thanh trên cùng
+    let x = Math.min(W - w / 2 - 8, Math.max(w / 2 + 8, x0)); let y = Math.min(H - 8, Math.max(H * .1 + h, y0));
     ctx.fillStyle = 'rgba(4,12,34,.85)'; ctx.strokeStyle = st.b[k] > 0 ? '#3de6ff' : '#55617d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(txt, x - w / 2 + 10, y - h / 2); ctx.fillStyle = st.b[k] > 0 ? '#7cf8d0' : '#8a96b4'; ctx.textAlign = 'right'; ctx.fillText(pct, x + w / 2 - 10, y - h / 2); ctx.textAlign = 'left';
   }

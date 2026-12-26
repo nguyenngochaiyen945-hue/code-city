@@ -153,6 +153,7 @@ body.host { overflow: hidden; height: 100vh; }
 .room-code { font: 800 6vw/1 var(--title); letter-spacing: .6vw; color: #fff; text-shadow: 0 0 30px rgba(61, 230, 255, .6); }
 .join-url { font: 700 1.5vw var(--mono); color: var(--neon); word-break: break-all; }
 .gathered { font: 800 2.2vw var(--title); color: #ffd23f; letter-spacing: 1px; margin-top: 1.5vh; }
+.done-cut { margin-bottom: 8vh; } .cut.done-cut h1 { font-size: 3vw; white-space: nowrap; } .cut.done-cut p { margin: 1vh 0; }
 .cut { text-align: center; padding: 4vh 4vw; animation: pop .5s; } .cut h1 { font-size: 4vw; color: #fff; text-shadow: 0 0 30px rgba(61, 230, 255, .7); } .cut h2 { color: var(--neon); font-size: 2vw; } .cut p { font-size: 1.6vw; color: var(--muted); }
 .code-host { position: fixed; left: 1.5vw; bottom: 2vh; display: flex; align-items: flex-end; gap: 1vw; pointer-events: none; max-width: 52vw; z-index: 5; }
 .code-host svg { width: 9vw; height: auto; flex: none; } .code-host .bubble { font-size: 1.35vw; pointer-events: auto; }
@@ -168,7 +169,7 @@ body.host { overflow: hidden; height: 100vh; }
 .pod .who { font: 800 1.4vw var(--title); max-width: 15vw; } .pod .who small { display: block; color: #ffd23f; font-size: 1.2vw; } .pod svg.robot { width: 7vw; height: auto; }
 .cup { width: 7vw; height: auto; filter: drop-shadow(0 0 20px rgba(255, 210, 63, .7)); animation: pulse 2s infinite; }
 .titles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16vw, 1fr)); gap: 1vw; margin-top: 2vh; } .title-card { padding: 1.4vh 1vw; border-radius: 1vw; background: rgba(3, 10, 30, .85); border: 1px solid #ffd23f; text-align: center; } .title-card h3 { color: #ffd23f; font-size: 1.3vw; } .title-card p { margin: .4vh 0 0; font-size: 1.15vw; font-weight: 700; }
-.finale-msg { font: 800 2.6vw/1.25 var(--title); text-align: center; background: linear-gradient(180deg, #fff, #9ff3ff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(61, 230, 255, .6)); }
+.finale-msg { font: 800 2.6vw/1.5 var(--title); padding: .3em 0 .1em; text-align: center; background: linear-gradient(180deg, #fff, #9ff3ff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 24px rgba(61, 230, 255, .6)); }
 .finale-q { font-size: 1.5vw; text-align: center; color: #ffe9a8; margin-top: 2vh; }
 .fin-btns { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; margin-top: 3vh; } .fin-btns .btn { font-size: 1.1vw; }
 .fallback-banner { position: fixed; top: 0; left: 0; right: 0; background: #ff9f43; color: #3a1a00; text-align: center; font-weight: 900; padding: .6vh; z-index: 40; font-size: 1.1vw; }

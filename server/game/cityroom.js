@@ -111,7 +111,7 @@ class CityRoom {
     else if (this.timer) { clearTimeout(this.timer); const left = this.endsAt - now() + sec * 1000; this.endsAt = now() + left; this.timer = setTimeout(() => { this.timer = null; const f = this.timerFn; this.timerFn = null; f && f(); }, left); }
     this.broadcastPhase(); return { ok: true };
   }
-  cut(sec) { return Math.round((this.settings.contest ? Math.min(sec, C.DEFAULTS.contestCutSec) : sec) * 1000); }
+  cut(name) { return Math.round(C.CUT_SEC[this.settings.contest ? 'contest' : 'normal'][name] * 1000); }
 
   // ---------------- tiến trình hội thi ----------------
   start() {
@@ -119,12 +119,12 @@ class CityRoom {
     if (this.kind === 'practice') { this.startedAt = now(); try { stmt.sessStart.run(now(), this.sessionId); } catch { } this.go('self', 0); return { ok: true }; }
     if (![...this.players.values()].length) return { error: 'Chưa có học sinh nào trong phòng.' };
     this.startedAt = now(); try { stmt.sessStart.run(now(), this.sessionId); } catch { }
-    this.go('intro', this.settings.contest ? 5000 : C.DEFAULTS.introSec * 1000, () => this.openStage(0));
+    this.go('intro', this.cut('intro'), () => this.openStage(0));
     return { ok: true };
   }
   openStage(s) {
     this.stage = s;
-    this.go('stage', this.cut(C.DEFAULTS.stageSec), () => this.openQuestion(this.stages[s].from));
+    this.go('stage', this.cut('stage'), () => this.openQuestion(this.stages[s].from));
   }
   openQuestion(i) {
     this.qi = i; const st = this.qstate[i];
@@ -173,12 +173,12 @@ class CityRoom {
   afterQuestion() {
     const s = this.stages[this.stage];
     if (this.qi < s.to) { this.openQuestion(this.qi + 1); return { ok: true }; }
-    this.go('stageDone', this.cut(4), () => this.afterStage());
+    this.go('stageDone', this.cut('stageDone'), () => this.afterStage());
     return { ok: true };
   }
   afterStage() {
     if (this.stage >= this.stages.length - 1) return this.finale();
-    if (this.settings.board === 'stage') { this.boardVisible = true; this.go('board', this.cut(8) || 8000, () => this.afterBoard()); return { ok: true }; }
+    if (this.settings.board === 'stage') { this.boardVisible = true; this.go('board', this.cut('board'), () => this.afterBoard()); return { ok: true }; }
     return this.afterBoard();
   }
   afterBoard() {
@@ -235,7 +235,7 @@ class CityRoom {
   }
 
   // ---------------- nhiệm vụ bí mật giữa các chặng (chỉ huy hiệu) ----------------
-  openSecret() { this.secretIdx = this.stage % C.SECRETS.length; this.go('secret', this.cut(C.DEFAULTS.secretSec) < 5000 ? 8000 : C.DEFAULTS.secretSec * 1000, () => this.finishSecret()); }
+  openSecret() { this.secretIdx = this.stage % C.SECRETS.length; this.go('secret', C.DEFAULTS.secretSec * 1000, () => this.finishSecret()); }
   finishSecret() { this.openStage(this.stage + 1); }
   secretAnswer(p, choice) {
     if (this.phase !== 'secret') return { error: 'Nhiệm vụ bí mật đã đóng.' };
